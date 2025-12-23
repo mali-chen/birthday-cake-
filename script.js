@@ -1,7 +1,4 @@
-// select the cake container
 const cakePlatter = document.querySelector(".cake-platter");
-
-// array to keep track of added candles
 const candles = [];
 
 // function to add a candle at the clicked position
@@ -27,3 +24,45 @@ function addCandle(x, y) {
 cakePlatter.addEventListener("click", (e) => {
   addCandle(e.clientX, e.clientY);
 });
+
+const video = document.getElementById("webcam");
+const ctx = canvas.getContext("2d");
+const WEBCAM_WIDTH = 300;
+const WEBCAM_HEIGHT = 225;
+canvas.width = WEBCAM_WIDTH;
+canvas.height = WEBCAM_HEIGHT;
+
+const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
+// get the webcam to show
+async function startWebcam() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { width: 640, height: 480 },
+    audio: false,
+  });
+
+  video.srcObject = stream;
+  await video.play();
+}
+
+// draw video frames to canvas
+function drawVideoToCanvas() {
+  ctx.drawImage(video, 0, 0, WEBCAM_WIDTH, WEBCAM_HEIGHT);
+  requestAnimationFrame(drawVideoToCanvas);
+}
+
+startWebcam();
+
+async function sendFrames() {
+  ctx.drawImage(video, 0, 0, WEBCAM_WIDTH, WEBCAM_HEIGHT);
+  
+  if (typeof hands !== 'undefined') {
+    await hands.send({ image: video });
+  }
+  requestAnimationFrame(sendFrames);
+}
+
+video.onloadeddata = () => {
+  sendFrames();
+};
+
